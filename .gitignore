@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 backend/.venv/
+backend/venv/
 backend/.env
 backend/tests/test_atad.db
 backend/app/storage/uploads/images/
