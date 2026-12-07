@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftIcon,
   DocIcon,
+  EditIcon,
   RefreshIcon,
   SearchIcon,
 } from "@/components/Icons";
@@ -11,6 +12,8 @@ import BienBanPreviewModal from "@/components/BienBanPreviewModal";
 import StockImage from "@/components/StockImage";
 import ToTrinhEditor from "@/components/ToTrinhEditor";
 import ToTrinhPreview from "@/components/ToTrinhPreview";
+import UnitMappingManagerModal from "@/components/UnitMappingManagerModal";
+import UnmappedUnitModal from "@/components/UnmappedUnitModal";
 import { api, type StockData, type StockRow, type Unit } from "@/lib/api";
 import { isCompleteDate } from "@/lib/date";
 import {
@@ -21,6 +24,13 @@ import {
   type ToTrinhDraft,
   type ToTrinhItem,
 } from "@/lib/toTrinh";
+import {
+  mappingUnit,
+  normalizeName,
+  setMappingEntry,
+  unitByName,
+  type UnitMapping,
+} from "@/lib/unitMapping";
 
 const fold = (value: string) =>
   value
@@ -68,6 +78,11 @@ export default function StockLookup() {
   const [units, setUnits] = useState<Unit[]>([]);
   const [unitsLoading, setUnitsLoading] = useState(false);
   const [unitsError, setUnitsError] = useState("");
+  const [mapping, setMapping] = useState<UnitMapping>({});
+  const [mappingError, setMappingError] = useState("");
+  const [mappingManagerOpen, setMappingManagerOpen] = useState(false);
+  const [unmappedOpen, setUnmappedOpen] = useState(false);
+  const [unmappedProducts, setUnmappedProducts] = useState<string[]>([]);
 
   const started = useRef(false);
   const retryCount = useRef(0);
@@ -126,12 +141,24 @@ export default function StockLookup() {
     }
   }, []);
 
+  const loadMapping = useCallback(async () => {
+    try {
+      setMapping(await api.unitMapping.list());
+      setMappingError("");
+    } catch (err) {
+      setMappingError(
+        err instanceof Error ? err.message : "Không tải được mapping đơn vị tính.",
+      );
+    }
+  }, []);
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     loadNow();
     void loadUnits();
-  }, [loadNow, loadUnits]);
+    void loadMapping();
+  }, [loadNow, loadUnits, loadMapping]);
 
   // Ảnh được làm mới ở nền (file Excel nặng); tự thử lại vài lần để ảnh xuất hiện
   // mà không chặn lần tải dữ liệu đầu tiên.
@@ -215,7 +242,27 @@ export default function StockLookup() {
     setIssues([]);
   };
 
-  const openComposer = () => {
+  const ensureUnits = async (names: string[]): Promise<Map<string, Unit>> => {
+    const all = [...units];
+    const byName = new Map<string, Unit>();
+    for (const name of names) {
+      const key = normalizeName(name);
+      if (!key || byName.has(key)) continue;
+      let unit = unitByName(all, name);
+      if (!unit) {
+        unit = await api.units.create(name.trim());
+        all.push(unit);
+      }
+      byName.set(key, unit);
+    }
+    if (all.length !== units.length) {
+      setUnits(all);
+      setUnitsError("");
+    }
+    return byName;
+  };
+
+  const openComposer = async () => {
     const chosen = products.filter(
       (product) => product.quantity > 0 && selectedKeys.has(product.key),
     );
@@ -225,24 +272,58 @@ export default function StockLookup() {
       );
       return;
     }
-    setDraft((previous) => ({
-      ...previous,
-      items: chosen.map((product) => {
-        const existing = previous.items.find((item) => item.key === product.key);
-        return existing
-          ? { ...existing, product: product.product, imageUrl: product.image_url }
-          : {
-              key: product.key,
-              product: product.product,
-              imageUrl: product.image_url,
-              unitId: null,
-              quantity: "",
-            };
-      }),
-    }));
+
+    // Tạo sẵn các đơn vị có trong mapping nhưng chưa có trong danh sách.
+    const mappedNames = chosen
+      .map((product) => mappingUnit(mapping, product.product))
+      .filter((name) => name.length > 0);
+    let resolved: Map<string, Unit>;
+    try {
+      resolved = await ensureUnits(mappedNames);
+    } catch (err) {
+      setNotice(
+        err instanceof Error ? err.message : "Không chuẩn bị được đơn vị tính.",
+      );
+      return;
+    }
+
+    const items = chosen.map((product) => {
+      const existing = draft.items.find((item) => item.key === product.key);
+      const mappedName = mappingUnit(mapping, product.product);
+      const mappedId = mappedName
+        ? resolved.get(normalizeName(mappedName))?.id ?? null
+        : null;
+      return existing
+        ? {
+            ...existing,
+            product: product.product,
+            imageUrl: product.image_url,
+            unitId: existing.unitId ?? mappedId,
+          }
+        : {
+            key: product.key,
+            product: product.product,
+            imageUrl: product.image_url,
+            unitId: mappedId,
+            quantity: "",
+          };
+    });
+
+    setDraft((previous) => ({ ...previous, items }));
     setIssues([]);
     setNotice("");
     setMode("compose");
+
+    const missing = Array.from(
+      new Set(items.filter((item) => item.unitId === null).map((item) => item.product)),
+    );
+    setUnmappedProducts(missing);
+    setUnmappedOpen(missing.length > 0);
+    if (missing.length > 0) {
+      setIssues([
+        `Có ${missing.length} sản phẩm chưa có mapping đơn vị. Vui lòng gán đơn vị tính.`,
+      ]);
+    }
   };
 
   const updateDraft = (patch: Partial<Pick<ToTrinhDraft, "group" | "date" | "place">>) => {
@@ -313,6 +394,40 @@ export default function StockLookup() {
     }));
   };
 
+  const saveMappingManager = async (next: UnitMapping) => {
+    const saved = await api.unitMapping.save(next);
+    setMapping(saved);
+    setMappingError("");
+  };
+
+  const saveUnmapped = async (assignments: { product: string; unit: string }[]) => {
+    const resolved = await ensureUnits(assignments.map((item) => item.unit));
+
+    let next = { ...mapping };
+    for (const assignment of assignments) {
+      next = setMappingEntry(next, assignment.product, assignment.unit);
+    }
+    const saved = await api.unitMapping.save(next);
+    setMapping(saved);
+    setMappingError("");
+
+    const unitIds = new Map<string, number>();
+    for (const assignment of assignments) {
+      const id = resolved.get(normalizeName(assignment.unit))?.id;
+      if (id !== undefined) unitIds.set(normalizeName(assignment.product), id);
+    }
+    setDraft((previous) => ({
+      ...previous,
+      items: previous.items.map((item) => {
+        const id = unitIds.get(normalizeName(item.product));
+        return id === undefined ? item : { ...item, unitId: id };
+      }),
+    }));
+    setUnmappedOpen(false);
+    setUnmappedProducts([]);
+    setIssues([]);
+  };
+
   const firstLoad = loading && !data;
 
   return (
@@ -332,6 +447,14 @@ export default function StockLookup() {
             <button
               type="button"
               className="btn"
+              onClick={() => setMappingManagerOpen(true)}
+            >
+              <EditIcon size={16} />
+              Mapping đơn vị
+            </button>
+            <button
+              type="button"
+              className="btn"
               onClick={() =>
                 loadNow(data ? (source === data.source_url ? "" : source) : "")
               }
@@ -340,7 +463,7 @@ export default function StockLookup() {
               <RefreshIcon size={16} />
               {loading ? "Đang đọc Google Sheet…" : "Tải lại dữ liệu"}
             </button>
-            <button type="button" className="btn btn-primary" onClick={openComposer}>
+            <button type="button" className="btn btn-primary" onClick={() => void openComposer()}>
               <DocIcon size={16} />
               Làm Tờ Trình
             </button>
@@ -409,6 +532,12 @@ export default function StockLookup() {
               )}
             </p>
           </section>
+
+          {mappingError ? (
+            <p className="unit-error" role="alert">
+              {mappingError}
+            </p>
+          ) : null}
 
           {error ? (
             <div className="stock-alert" role="alert">
@@ -635,6 +764,22 @@ export default function StockLookup() {
           onBack={() => setMode("compose")}
         />
       ) : null}
+
+      <UnitMappingManagerModal
+        open={mappingManagerOpen}
+        mapping={mapping}
+        units={units}
+        onSave={saveMappingManager}
+        onClose={() => setMappingManagerOpen(false)}
+      />
+
+      <UnmappedUnitModal
+        open={unmappedOpen}
+        products={unmappedProducts}
+        units={units}
+        onSave={saveUnmapped}
+        onSkip={() => setUnmappedOpen(false)}
+      />
 
       <BienBanPreviewModal
         open={bienBanOpen}

@@ -182,6 +182,14 @@ export const api = {
       request<Unit>(`/api/units/${id}`, { method: "PUT", body: JSON.stringify({ name }) }),
     remove: (id: number) => request<void>(`/api/units/${id}`, { method: "DELETE" }),
   },
+  unitMapping: {
+    list: () => request<Record<string, string>>("/api/unit-mapping"),
+    save: (mapping: Record<string, string>) =>
+      request<Record<string, string>>("/api/unit-mapping", {
+        method: "PUT",
+        body: JSON.stringify({ mapping }),
+      }),
+  },
   bienBan: {
     buildUrl: () => `${API_URL}/api/bien-ban`,
     build: async (date: string, items: { product: string; unit: string; quantity: string }[]) => {

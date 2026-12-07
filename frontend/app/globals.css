@@ -1978,3 +1978,63 @@ select {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
+
+.mapping-scroll {
+  overflow-x: auto;
+}
+
+.mapping-table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+
+.mapping-table th {
+  padding: 9px 10px;
+  background: #f6f9fb;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.mapping-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.mapping-table .input {
+  width: 100%;
+  min-width: 0;
+}
+
+.mapping-remove-head,
+.mapping-remove {
+  width: 48px;
+  text-align: right;
+}
+
+.mapping-product-name {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mapping-empty {
+  padding: 16px 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.mapping-add {
+  margin-top: 12px;
+}
+
+.modal-body .unit-error {
+  margin: 12px 0 0;
+}

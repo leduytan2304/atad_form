@@ -122,6 +122,10 @@ class UnitRead(UnitBase):
     updated_at: datetime
 
 
+class UnitMappingUpdate(BaseModel):
+    mapping: dict[str, str]
+
+
 class UploadRead(BaseModel):
     id: int
     url: str

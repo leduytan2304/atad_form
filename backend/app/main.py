@@ -7,7 +7,16 @@ from sqlalchemy import select
 from .config import STOCK_PREWARM
 from .database import Base, SessionLocal, engine
 from .models import ContentTemplate, ProfileSet, Unit
-from .routers import bien_ban, profiles, stock, submissions, templates, units, uploads
+from .routers import (
+    bien_ban,
+    profiles,
+    stock,
+    submissions,
+    templates,
+    unit_mapping,
+    units,
+    uploads,
+)
 from .services import stock_sheet, storage
 
 DEFAULT_UNITS = ["Cái", "Chiếc", "Bộ", "Hộp", "Thùng", "Túi"]
@@ -106,6 +115,7 @@ app.include_router(uploads.router)
 app.include_router(uploads.files_router)
 app.include_router(stock.router)
 app.include_router(units.router)
+app.include_router(unit_mapping.router)
 app.include_router(bien_ban.router)
 
 
