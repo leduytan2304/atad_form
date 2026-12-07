@@ -18,6 +18,7 @@ from .routers import (
     uploads,
 )
 from .services import stock_sheet, storage
+from .services import unit_mapping as unit_mapping_service
 
 DEFAULT_UNITS = ["Cái", "Chiếc", "Bộ", "Hộp", "Thùng", "Túi"]
 
@@ -75,6 +76,7 @@ def seed() -> None:
             for name in DEFAULT_UNITS:
                 db.add(Unit(name=name))
         db.commit()
+    unit_mapping_service.seed_from_file()
 
 
 @asynccontextmanager

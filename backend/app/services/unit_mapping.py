@@ -1,20 +1,20 @@
 """Đọc/ghi bảng mapping tên sản phẩm -> tên đơn vị tính.
 
-Mapping được lưu trong một file JSON để mọi người dùng chung một bản.
+Mapping được lưu trong database nên tồn tại qua các lần deploy/restart.
+File JSON chỉ là dữ liệu mồi cho lần khởi tạo đầu tiên.
 """
 
 from __future__ import annotations
 
 import json
-import os
-import tempfile
-import threading
-from pathlib import Path
+
+from sqlalchemy import delete, select
 
 from ..config import BASE_DIR
+from ..database import SessionLocal
+from ..models import UnitMapping
 
-MAPPING_PATH = BASE_DIR / "data" / "unit_mapping.json"
-_LOCK = threading.Lock()
+SEED_PATH = BASE_DIR / "data" / "unit_mapping.json"
 
 
 def _clean(mapping: dict) -> dict[str, str]:
@@ -29,12 +29,29 @@ def _clean(mapping: dict) -> dict[str, str]:
 
 
 def load_mapping() -> dict[str, str]:
-    """Trả về mapping đã lưu; file thiếu hoặc hỏng coi như chưa có mapping."""
-    with _LOCK:
-        try:
-            raw = MAPPING_PATH.read_text(encoding="utf-8")
-        except OSError:
-            return {}
+    """Trả về toàn bộ mapping đang lưu trong database."""
+    with SessionLocal() as db:
+        rows = db.scalars(select(UnitMapping).order_by(UnitMapping.product)).all()
+        return {row.product: row.unit for row in rows}
+
+
+def save_mapping(mapping: dict) -> dict[str, str]:
+    """Ghi đè toàn bộ mapping; raise ValueError nếu có cặp rỗng."""
+    clean = _clean(mapping)
+    with SessionLocal() as db:
+        db.execute(delete(UnitMapping))
+        db.add_all(
+            UnitMapping(product=name, unit=unit) for name, unit in clean.items()
+        )
+        db.commit()
+    return clean
+
+
+def _read_seed() -> dict[str, str]:
+    try:
+        raw = SEED_PATH.read_text(encoding="utf-8")
+    except OSError:
+        return {}
     try:
         data = json.loads(raw)
     except json.JSONDecodeError:
@@ -48,23 +65,16 @@ def load_mapping() -> dict[str, str]:
     }
 
 
-def save_mapping(mapping: dict) -> dict[str, str]:
-    """Ghi đè toàn bộ mapping; raise ValueError nếu có cặp rỗng."""
-    clean = _clean(mapping)
-    with _LOCK:
-        MAPPING_PATH.parent.mkdir(parents=True, exist_ok=True)
-        handle, temp_name = tempfile.mkstemp(
-            dir=MAPPING_PATH.parent, prefix=".unit_mapping-", suffix=".json"
+def seed_from_file() -> int:
+    """Nạp mapping mồi khi bảng còn trống; trả về số cặp đã thêm."""
+    with SessionLocal() as db:
+        if db.scalar(select(UnitMapping).limit(1)) is not None:
+            return 0
+        seed = _read_seed()
+        if not seed:
+            return 0
+        db.add_all(
+            UnitMapping(product=name, unit=unit) for name, unit in seed.items()
         )
-        try:
-            with os.fdopen(handle, "w", encoding="utf-8") as stream:
-                json.dump(clean, stream, ensure_ascii=False, indent=2)
-                stream.write("\n")
-            os.replace(temp_name, MAPPING_PATH)
-        except Exception:
-            try:
-                os.unlink(temp_name)
-            except OSError:
-                pass
-            raise
-    return clean
+        db.commit()
+        return len(seed)

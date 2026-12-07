@@ -79,6 +79,15 @@ class Unit(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
 
 
+class UnitMapping(Base):
+    """Đơn vị tính mặc định theo tên sản phẩm, dùng chung cho mọi người."""
+
+    __tablename__ = "unit_mappings"
+
+    product: Mapped[str] = mapped_column(String(200), primary_key=True)
+    unit: Mapped[str] = mapped_column(String(100))
+
+
 class UploadedImage(Base):
     """Metadata ảnh lưu trên Supabase S3 (hoặc ổ đĩa khi chạy local)."""
 
