@@ -2,14 +2,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 
 from .config import STOCK_PREWARM
 from .database import Base, SessionLocal, engine
-from .models import ContentTemplate, ProfileSet, Unit
+from .models import ContentTemplate, ProfileSet, SampleDataCard, Unit
 from .routers import (
     bien_ban,
     profiles,
+    sample_data,
     stock,
     submissions,
     templates,
@@ -53,7 +54,33 @@ DEFAULT_TEMPLATES = [
 ]
 
 
-def seed() -> None:
+DEFAULT_SAMPLE_DATA = [
+    {
+        "name": "Thông tin người nhận",
+        "lines": [
+            {"label": "Người nhận", "value": "Duy Nhân - 0984644654"},
+            {
+                "label": "Địa chỉ",
+                "value": "99 Nguyễn Thị Minh Khai, Phường Bến Thành, TP. Hồ Chí Minh",
+            },
+        ],
+    },
+    {
+        "name": "Thông tin công ty",
+        "lines": [
+            {"label": "Tên công ty", "value": "CÔNG TY CỔ PHẦN KẾT CẤU THÉP ATAD"},
+            {"label": "MST", "value": "1100641143"},
+            {
+                "label": "Địa chỉ",
+                "value": "Số 595, Ấp Giồng Lớn, Xã Mỹ Hạnh, Tỉnh Tây Ninh, Việt Nam",
+            },
+            {"label": "Email nhận", "value": "nhan.le@atad.vn"},
+        ],
+    },
+]
+
+
+def seed(sample_data_created: bool = False) -> None:
     with SessionLocal() as db:
         if db.scalar(select(ProfileSet).limit(1)) is None:
             db.add(
@@ -75,15 +102,19 @@ def seed() -> None:
         if db.scalar(select(Unit).limit(1)) is None:
             for name in DEFAULT_UNITS:
                 db.add(Unit(name=name))
+        if sample_data_created:
+            for card in DEFAULT_SAMPLE_DATA:
+                db.add(SampleDataCard(name=card["name"], lines=card["lines"]))
         db.commit()
     unit_mapping_service.seed_from_file()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    sample_data_created = "sample_data_cards" not in inspect(engine).get_table_names()
     Base.metadata.create_all(bind=engine)
     storage.ensure_bucket()
-    seed()
+    seed(sample_data_created=sample_data_created)
     if STOCK_PREWARM:
         stock_sheet.prewarm_images()
     yield
@@ -118,6 +149,7 @@ app.include_router(uploads.files_router)
 app.include_router(stock.router)
 app.include_router(units.router)
 app.include_router(unit_mapping.router)
+app.include_router(sample_data.router)
 app.include_router(bien_ban.router)
 
 

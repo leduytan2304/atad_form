@@ -126,6 +126,47 @@ class UnitMappingUpdate(BaseModel):
     mapping: dict[str, str]
 
 
+class SampleDataLine(BaseModel):
+    label: str = Field(max_length=200)
+    value: str = Field(max_length=500)
+
+    @field_validator("label", "value")
+    @classmethod
+    def normalize_text(cls, value: str) -> str:
+        text = value.strip()
+        if not text:
+            raise ValueError("Tên trường và giá trị không được để trống")
+        return text
+
+
+class SampleDataCardBase(BaseModel):
+    name: str = Field(max_length=200)
+    lines: list[SampleDataLine] = Field(min_length=1, max_length=50)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        name = value.strip()
+        if not name:
+            raise ValueError("Tên mục dữ liệu không được để trống")
+        return name
+
+
+class SampleDataCardCreate(SampleDataCardBase):
+    pass
+
+
+class SampleDataCardUpdate(SampleDataCardBase):
+    pass
+
+
+class SampleDataCardRead(SampleDataCardBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+
 class UploadRead(BaseModel):
     id: int
     url: str

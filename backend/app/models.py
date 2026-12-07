@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -86,6 +86,19 @@ class UnitMapping(Base):
 
     product: Mapped[str] = mapped_column(String(200), primary_key=True)
     unit: Mapped[str] = mapped_column(String(100))
+
+
+class SampleDataCard(Base):
+    """Một mục dữ liệu mẫu để sao chép nhanh khi soạn tờ trình."""
+
+    __tablename__ = "sample_data_cards"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    # Danh sách {"label": ..., "value": ...}; JSON giữ nguyên thứ tự dòng.
+    lines: Mapped[list[dict[str, str]]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
 
 
 class UploadedImage(Base):

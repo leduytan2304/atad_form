@@ -6,7 +6,6 @@ import type { ClipboardEvent } from "react";
 import ImagePicker from "@/components/ImagePicker";
 import PreviewModal from "@/components/PreviewModal";
 import ProfileManager from "@/components/ProfileManager";
-import TemplateLibrary from "@/components/TemplateLibrary";
 import {
   DocIcon,
   DownloadIcon,
@@ -276,11 +275,6 @@ export default function HomePage() {
     notify("Đã tạo file DOCX, kiểm tra thư mục tải về");
   }
 
-  function applyTemplate(text: string, name: string) {
-    setContent((prev) => (prev.trim() ? `${prev.trim()}\n\n${text}` : text));
-    notify(`Đã sao chép nội dung từ "${name}"`);
-  }
-
   return (
     <div className="page">
       <header className="page-head">
@@ -501,22 +495,6 @@ export default function HomePage() {
               />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 3. Dữ liệu mẫu */}
-      <section className="section">
-        <div className="section-head">
-          <div className="section-title">
-            <span className="section-no">3</span>
-            <div>
-              <h2>Dữ liệu mẫu</h2>
-              <small>Tái sử dụng nội dung đã soạn. Sao chép nhanh vào nội dung đệ trình.</small>
-            </div>
-          </div>
-        </div>
-        <div className="section-body">
-          <TemplateLibrary notify={notify} onCopy={applyTemplate} />
         </div>
       </section>
 

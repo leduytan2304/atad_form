@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import SampleDataModal from "@/components/SampleDataModal";
+import { SparkIcon } from "@/components/Icons";
 
 const items = [
   { href: "/", label: "Tờ trình", note: "Soạn và xuất biểu mẫu", code: "01", also: ["/history"] },
@@ -11,6 +14,7 @@ const items = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [sampleDataOpen, setSampleDataOpen] = useState(false);
 
   return (
     <aside className="sidebar">
@@ -24,6 +28,22 @@ export default function Sidebar() {
 
       <nav className="nav" aria-label="Chức năng chính">
         <p className="nav-caption">Biểu mẫu HCM-FM45</p>
+
+        <button
+          type="button"
+          className="nav-item nav-button"
+          onClick={() => setSampleDataOpen(true)}
+          aria-haspopup="dialog"
+        >
+          <span className="nav-code" aria-hidden="true">
+            <SparkIcon size={15} />
+          </span>
+          <span className="nav-label">
+            Dữ liệu mẫu
+            <small>Sao chép thông tin nhanh</small>
+          </span>
+        </button>
+
         {items.map((item) => {
           const active = pathname === item.href || item.also.includes(pathname);
           return (
@@ -47,6 +67,8 @@ export default function Sidebar() {
         <p>ATAD · Partnership Success</p>
         <span>Biểu mẫu HCM-FM45 · Rev01</span>
       </div>
+
+      <SampleDataModal open={sampleDataOpen} onClose={() => setSampleDataOpen(false)} />
     </aside>
   );
 }

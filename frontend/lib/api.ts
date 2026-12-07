@@ -45,6 +45,24 @@ export type Unit = {
   updated_at: string;
 };
 
+export type SampleDataLine = {
+  label: string;
+  value: string;
+};
+
+export type SampleDataCard = {
+  id: number;
+  name: string;
+  lines: SampleDataLine[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type SampleDataInput = {
+  name: string;
+  lines: SampleDataLine[];
+};
+
 export type StockRow = {
   product: string;
   image_url: string | null;
@@ -189,6 +207,20 @@ export const api = {
         method: "PUT",
         body: JSON.stringify({ mapping }),
       }),
+  },
+  sampleData: {
+    list: () => request<SampleDataCard[]>("/api/sample-data"),
+    create: (data: SampleDataInput) =>
+      request<SampleDataCard>("/api/sample-data", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    update: (id: number, data: SampleDataInput) =>
+      request<SampleDataCard>(`/api/sample-data/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    remove: (id: number) => request<void>(`/api/sample-data/${id}`, { method: "DELETE" }),
   },
   bienBan: {
     buildUrl: () => `${API_URL}/api/bien-ban`,
