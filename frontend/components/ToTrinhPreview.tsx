@@ -83,6 +83,10 @@ export default function ToTrinhPreview({ draft, units, onBack }: Props) {
             <dd>{draft.group.trim()}</dd>
           </div>
           <div>
+            <dt>Thời gian:</dt>
+            <dd>{draft.date.trim()}</dd>
+          </div>
+          <div>
             <dt>Địa điểm:</dt>
             <dd>{draft.place.trim()}</dd>
           </div>

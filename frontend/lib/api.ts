@@ -184,11 +184,11 @@ export const api = {
   },
   bienBan: {
     buildUrl: () => `${API_URL}/api/bien-ban`,
-    build: async (items: { product: string; unit: string; quantity: string }[]) => {
+    build: async (date: string, items: { product: string; unit: string; quantity: string }[]) => {
       const response = await fetch(`${API_URL}/api/bien-ban`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({ date, items }),
         cache: "no-store",
       });
       if (!response.ok) throw new Error("Không tạo được biên bản giao nhận");

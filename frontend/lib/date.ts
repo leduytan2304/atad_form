@@ -18,3 +18,8 @@ export function fromDateInputValue(value: string): string {
   const [, year, month, day] = match;
   return `${day}/${month}/${year}`;
 }
+
+/** Kiểm tra chuỗi ngày đã đủ định dạng DD/MM/YYYY. */
+export function isCompleteDate(value: string): boolean {
+  return /^\d{2}\/\d{2}\/\d{4}$/.test((value || "").trim());
+}

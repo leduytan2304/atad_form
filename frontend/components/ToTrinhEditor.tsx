@@ -4,6 +4,7 @@ import { ArrowLeftIcon, DocIcon, EyeIcon } from "@/components/Icons";
 import StockImage from "@/components/StockImage";
 import UnitManager from "@/components/UnitManager";
 import type { Unit } from "@/lib/api";
+import { fromDateInputValue, toDateInputValue } from "@/lib/date";
 import type { ToTrinhDraft, ToTrinhItem } from "@/lib/toTrinh";
 
 type Props = {
@@ -12,7 +13,7 @@ type Props = {
   unitsLoading: boolean;
   unitsError: string;
   issues: string[];
-  onChange: (patch: Partial<Pick<ToTrinhDraft, "group" | "place">>) => void;
+  onChange: (patch: Partial<Pick<ToTrinhDraft, "group" | "date" | "place">>) => void;
   onItemChange: (key: string, patch: Partial<ToTrinhItem>) => void;
   onPreview: () => void;
   onBienBan: () => void;
@@ -45,7 +46,7 @@ export default function ToTrinhEditor({
             <span className="section-no">01</span>
             <div>
               <h2>Thông tin chung</h2>
-              <small>Thông tin đoàn và địa điểm sẽ hiển thị trong tờ trình.</small>
+              <small>Thông tin đoàn, thời gian và địa điểm sẽ hiển thị trong tờ trình.</small>
             </div>
           </div>
         </div>
@@ -60,6 +61,19 @@ export default function ToTrinhEditor({
                 onChange={(event) => onChange({ group: event.target.value })}
                 placeholder="Ví dụ: Đoàn sinh viên Đại học Bách Khoa"
                 maxLength={300}
+              />
+            </label>
+            <label className="field" htmlFor="totrinh-date">
+              <span>Thời gian</span>
+              <input
+                id="totrinh-date"
+                className="input"
+                type="date"
+                value={toDateInputValue(draft.date)}
+                onChange={(event) =>
+                  onChange({ date: fromDateInputValue(event.target.value) })
+                }
+                aria-label="Ngày"
               />
             </label>
             <label className="field" htmlFor="totrinh-place">

@@ -151,4 +151,5 @@ class BienBanItem(BaseModel):
 
 
 class BienBanCreate(BaseModel):
+    date: str
     items: list[BienBanItem]

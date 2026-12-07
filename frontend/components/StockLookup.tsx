@@ -12,6 +12,7 @@ import StockImage from "@/components/StockImage";
 import ToTrinhEditor from "@/components/ToTrinhEditor";
 import ToTrinhPreview from "@/components/ToTrinhPreview";
 import { api, type StockData, type StockRow, type Unit } from "@/lib/api";
+import { isCompleteDate } from "@/lib/date";
 import {
   emptyDraft,
   unitName,
@@ -244,7 +245,7 @@ export default function StockLookup() {
     setMode("compose");
   };
 
-  const updateDraft = (patch: Partial<Pick<ToTrinhDraft, "group" | "place">>) => {
+  const updateDraft = (patch: Partial<Pick<ToTrinhDraft, "group" | "date" | "place">>) => {
     setDraft((previous) => ({ ...previous, ...patch }));
   };
 
@@ -269,10 +270,13 @@ export default function StockLookup() {
   };
 
   const openBienBan = () => {
-    const found =
-      draft.items.length === 0
-        ? ["Chưa có sản phẩm nào trong biên bản giao nhận. Hãy chọn sản phẩm."]
-        : validateItems(draft, units);
+    const found: string[] = [];
+    if (!isCompleteDate(draft.date)) found.push("Vui lòng chọn ngày.");
+    if (draft.items.length === 0) {
+      found.push("Chưa có sản phẩm nào trong biên bản giao nhận. Hãy chọn sản phẩm.");
+    } else {
+      found.push(...validateItems(draft, units));
+    }
     if (found.length > 0) {
       setIssues(found);
       return;
@@ -634,6 +638,7 @@ export default function StockLookup() {
 
       <BienBanPreviewModal
         open={bienBanOpen}
+        date={draft.date}
         items={bienBanItems}
         onClose={() => setBienBanOpen(false)}
       />

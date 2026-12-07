@@ -93,10 +93,10 @@ function measureInfoHeight(
   family: string,
 ): number {
   context.font = fontOf(20, 600, family);
-  const labels = ["Thông tin đoàn:", "Địa điểm:"];
+  const labels = ["Thông tin đoàn:", "Thời gian:", "Địa điểm:"];
   const labelWidth = Math.max(...labels.map((label) => context.measureText(label).width));
   const valueWidth = CONTENT_W - labelWidth - 18;
-  const values = [draft.group, draft.place];
+  const values = [draft.group, draft.date, draft.place];
 
   context.font = fontOf(20, 400, family);
   return values.reduce((height, value) => {
@@ -111,8 +111,8 @@ function drawInfo(
   family: string,
   startY: number,
 ): number {
-  const labels = ["Thông tin đoàn:", "Địa điểm:"];
-  const values = [draft.group, draft.place];
+  const labels = ["Thông tin đoàn:", "Thời gian:", "Địa điểm:"];
+  const values = [draft.group, draft.date, draft.place];
 
   context.font = fontOf(20, 600, family);
   const labelWidth = Math.max(...labels.map((label) => context.measureText(label).width));

@@ -1,4 +1,5 @@
 import type { Unit } from "@/lib/api";
+import { isCompleteDate } from "@/lib/date";
 
 const quantityFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
@@ -13,12 +14,13 @@ export type ToTrinhItem = {
 
 export type ToTrinhDraft = {
   group: string;
+  date: string;
   place: string;
   items: ToTrinhItem[];
 };
 
 export function emptyDraft(): ToTrinhDraft {
-  return { group: "", place: "", items: [] };
+  return { group: "", date: "", place: "", items: [] };
 }
 
 export function isPositiveInteger(value: string): boolean {
@@ -69,6 +71,7 @@ export function validateDraft(
   const issues: string[] = [];
 
   if (!draft.group.trim()) issues.push("Vui lòng nhập thông tin đoàn.");
+  if (!isCompleteDate(draft.date)) issues.push("Vui lòng chọn ngày.");
   if (!draft.place.trim()) issues.push("Vui lòng nhập địa điểm.");
 
   if (draft.items.length === 0) {
