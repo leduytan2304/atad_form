@@ -182,6 +182,20 @@ export const api = {
       request<Unit>(`/api/units/${id}`, { method: "PUT", body: JSON.stringify({ name }) }),
     remove: (id: number) => request<void>(`/api/units/${id}`, { method: "DELETE" }),
   },
+  bienBan: {
+    buildUrl: () => `${API_URL}/api/bien-ban`,
+    build: async (date: string, items: { product: string; unit: string; quantity: string }[]) => {
+      const response = await fetch(`${API_URL}/api/bien-ban`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date, items }),
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Không tạo được biên bản giao nhận");
+      const filename = /filename="?([^";]+)"?/.exec(response.headers.get("Content-Disposition") || "")?.[1] || "bien-ban-giao-nhan.docx";
+      return { blob: await response.blob(), filename };
+    },
+  },
   uploads: {
     create: async (file: File) => {
       const form = new FormData();
