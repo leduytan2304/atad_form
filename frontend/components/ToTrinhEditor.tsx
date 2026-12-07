@@ -4,7 +4,6 @@ import { ArrowLeftIcon, DocIcon, EyeIcon } from "@/components/Icons";
 import StockImage from "@/components/StockImage";
 import UnitManager from "@/components/UnitManager";
 import type { Unit } from "@/lib/api";
-import { formatSchedule, scheduleParts } from "@/lib/date";
 import type { ToTrinhDraft, ToTrinhItem } from "@/lib/toTrinh";
 
 type Props = {
@@ -13,7 +12,7 @@ type Props = {
   unitsLoading: boolean;
   unitsError: string;
   issues: string[];
-  onChange: (patch: Partial<Pick<ToTrinhDraft, "group" | "time" | "place">>) => void;
+  onChange: (patch: Partial<Pick<ToTrinhDraft, "group" | "place">>) => void;
   onItemChange: (key: string, patch: Partial<ToTrinhItem>) => void;
   onPreview: () => void;
   onBienBan: () => void;
@@ -38,12 +37,6 @@ export default function ToTrinhEditor({
   onUpdateUnit,
   onDeleteUnit,
 }: Props) {
-  const schedule = scheduleParts(draft.time);
-
-  const updateSchedule = (clock: string, date: string) => {
-    onChange({ time: formatSchedule(clock, date) });
-  };
-
   return (
     <div className="totrinh-editor">
       <section className="section">
@@ -52,7 +45,7 @@ export default function ToTrinhEditor({
             <span className="section-no">01</span>
             <div>
               <h2>Thông tin chung</h2>
-              <small>Thông tin đoàn, thời gian và địa điểm sẽ hiển thị trong tờ trình.</small>
+              <small>Thông tin đoàn và địa điểm sẽ hiển thị trong tờ trình.</small>
             </div>
           </div>
         </div>
@@ -69,30 +62,6 @@ export default function ToTrinhEditor({
                 maxLength={300}
               />
             </label>
-            <div className="field">
-              <span className="field-label" id="totrinh-time-label">
-                Thời gian
-              </span>
-              <div className="totrinh-time-inputs" role="group" aria-labelledby="totrinh-time-label">
-                <input
-                  id="totrinh-time"
-                  className="input"
-                  type="time"
-                  step={60}
-                  value={schedule.clock}
-                  onChange={(event) => updateSchedule(event.target.value, schedule.date)}
-                  aria-label="Giờ"
-                />
-                <input
-                  id="totrinh-date"
-                  className="input"
-                  type="date"
-                  value={schedule.date}
-                  onChange={(event) => updateSchedule(schedule.clock, event.target.value)}
-                  aria-label="Ngày"
-                />
-              </div>
-            </div>
             <label className="field" htmlFor="totrinh-place">
               <span>Địa điểm</span>
               <input

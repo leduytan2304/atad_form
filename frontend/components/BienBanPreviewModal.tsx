@@ -10,13 +10,12 @@ type BienBanItem = { product: string; unit: string; quantity: string };
 
 type Props = {
   open: boolean;
-  date: string;
   items: BienBanItem[];
   title?: string;
   onClose: () => void;
 };
 
-export default function BienBanPreviewModal({ open, date, items, title, onClose }: Props) {
+export default function BienBanPreviewModal({ open, items, title, onClose }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +32,7 @@ export default function BienBanPreviewModal({ open, date, items, title, onClose 
 
     (async () => {
       try {
-        const built = await api.bienBan.build(date, items);
+        const built = await api.bienBan.build(items);
         if (cancelled) return;
         setDoc(built);
         if (!containerRef.current) return;
@@ -66,7 +65,7 @@ export default function BienBanPreviewModal({ open, date, items, title, onClose 
     return () => {
       cancelled = true;
     };
-  }, [open, date, items, attempt]);
+  }, [open, items, attempt]);
 
   if (!open) return null;
 

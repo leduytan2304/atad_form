@@ -12,11 +12,11 @@ import StockImage from "@/components/StockImage";
 import ToTrinhEditor from "@/components/ToTrinhEditor";
 import ToTrinhPreview from "@/components/ToTrinhPreview";
 import { api, type StockData, type StockRow, type Unit } from "@/lib/api";
-import { fromDateInputValue, scheduleParts } from "@/lib/date";
 import {
   emptyDraft,
   unitName,
   validateDraft,
+  validateItems,
   type ToTrinhDraft,
   type ToTrinhItem,
 } from "@/lib/toTrinh";
@@ -62,7 +62,6 @@ export default function StockLookup() {
   const [draft, setDraft] = useState<ToTrinhDraft>(emptyDraft);
   const [issues, setIssues] = useState<string[]>([]);
   const [bienBanOpen, setBienBanOpen] = useState(false);
-  const [bienBanDate, setBienBanDate] = useState("");
   const [bienBanItems, setBienBanItems] = useState<BienBanItem[]>([]);
   const [notice, setNotice] = useState("");
   const [units, setUnits] = useState<Unit[]>([]);
@@ -245,7 +244,7 @@ export default function StockLookup() {
     setMode("compose");
   };
 
-  const updateDraft = (patch: Partial<Pick<ToTrinhDraft, "group" | "time" | "place">>) => {
+  const updateDraft = (patch: Partial<Pick<ToTrinhDraft, "group" | "place">>) => {
     setDraft((previous) => ({ ...previous, ...patch }));
   };
 
@@ -270,7 +269,10 @@ export default function StockLookup() {
   };
 
   const openBienBan = () => {
-    const found = validateDraft(draft, units);
+    const found =
+      draft.items.length === 0
+        ? ["Chưa có sản phẩm nào trong biên bản giao nhận. Hãy chọn sản phẩm."]
+        : validateItems(draft, units);
     if (found.length > 0) {
       setIssues(found);
       return;
@@ -280,7 +282,6 @@ export default function StockLookup() {
       unit: unitName(units, item.unitId),
       quantity: item.quantity,
     }));
-    setBienBanDate(fromDateInputValue(scheduleParts(draft.time).date));
     setBienBanItems(items);
     setIssues([]);
     setBienBanOpen(true);
@@ -633,7 +634,6 @@ export default function StockLookup() {
 
       <BienBanPreviewModal
         open={bienBanOpen}
-        date={bienBanDate}
         items={bienBanItems}
         onClose={() => setBienBanOpen(false)}
       />

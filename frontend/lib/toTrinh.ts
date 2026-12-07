@@ -1,5 +1,4 @@
 import type { Unit } from "@/lib/api";
-import { isCompleteSchedule } from "@/lib/date";
 
 const quantityFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
@@ -14,13 +13,12 @@ export type ToTrinhItem = {
 
 export type ToTrinhDraft = {
   group: string;
-  time: string;
   place: string;
   items: ToTrinhItem[];
 };
 
 export function emptyDraft(): ToTrinhDraft {
-  return { group: "", time: "", place: "", items: [] };
+  return { group: "", place: "", items: [] };
 }
 
 export function isPositiveInteger(value: string): boolean {
@@ -31,21 +29,12 @@ export function unitName(units: Unit[], unitId: number | null): string {
   return units.find((unit) => unit.id === unitId)?.name ?? "";
 }
 
-export function validateDraft(
+export function validateItems(
   draft: ToTrinhDraft,
   units: Unit[],
   stockByKey?: ReadonlyMap<string, number>,
 ): string[] {
   const issues: string[] = [];
-
-  if (!draft.group.trim()) issues.push("Vui lòng nhập thông tin đoàn.");
-  if (!isCompleteSchedule(draft.time)) issues.push("Vui lòng chọn giờ và ngày.");
-  if (!draft.place.trim()) issues.push("Vui lòng nhập địa điểm.");
-
-  if (draft.items.length === 0) {
-    issues.push("Chưa có sản phẩm nào trong tờ trình. Hãy quay lại chọn sản phẩm.");
-    return issues;
-  }
 
   draft.items.forEach((item, index) => {
     const label = `Dòng ${index + 1} – ${item.product}`;
@@ -69,6 +58,25 @@ export function validateDraft(
     }
   });
 
+  return issues;
+}
+
+export function validateDraft(
+  draft: ToTrinhDraft,
+  units: Unit[],
+  stockByKey?: ReadonlyMap<string, number>,
+): string[] {
+  const issues: string[] = [];
+
+  if (!draft.group.trim()) issues.push("Vui lòng nhập thông tin đoàn.");
+  if (!draft.place.trim()) issues.push("Vui lòng nhập địa điểm.");
+
+  if (draft.items.length === 0) {
+    issues.push("Chưa có sản phẩm nào trong tờ trình. Hãy quay lại chọn sản phẩm.");
+    return issues;
+  }
+
+  issues.push(...validateItems(draft, units, stockByKey));
   return issues;
 }
 
