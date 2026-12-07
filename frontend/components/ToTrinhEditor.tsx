@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, EyeIcon } from "@/components/Icons";
+import { ArrowLeftIcon, DocIcon, EyeIcon } from "@/components/Icons";
 import StockImage from "@/components/StockImage";
 import UnitManager from "@/components/UnitManager";
 import type { Unit } from "@/lib/api";
@@ -16,6 +16,7 @@ type Props = {
   onChange: (patch: Partial<Pick<ToTrinhDraft, "group" | "time" | "place">>) => void;
   onItemChange: (key: string, patch: Partial<ToTrinhItem>) => void;
   onPreview: () => void;
+  onBienBan: () => void;
   onBack: () => void;
   onCreateUnit: (name: string) => Promise<void>;
   onUpdateUnit: (id: number, name: string) => Promise<void>;
@@ -31,6 +32,7 @@ export default function ToTrinhEditor({
   onChange,
   onItemChange,
   onPreview,
+  onBienBan,
   onBack,
   onCreateUnit,
   onUpdateUnit,
@@ -234,6 +236,10 @@ export default function ToTrinhEditor({
         <button type="button" className="btn btn-primary" onClick={onPreview}>
           <EyeIcon size={16} />
           Xem trước tờ trình
+        </button>
+        <button type="button" className="btn" onClick={onBienBan}>
+          <DocIcon size={16} />
+          Biên bản giao nhận
         </button>
       </div>
     </div>

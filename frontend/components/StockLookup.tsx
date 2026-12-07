@@ -7,12 +7,15 @@ import {
   RefreshIcon,
   SearchIcon,
 } from "@/components/Icons";
+import BienBanPreviewModal from "@/components/BienBanPreviewModal";
 import StockImage from "@/components/StockImage";
 import ToTrinhEditor from "@/components/ToTrinhEditor";
 import ToTrinhPreview from "@/components/ToTrinhPreview";
 import { api, type StockData, type StockRow, type Unit } from "@/lib/api";
+import { fromDateInputValue, scheduleParts } from "@/lib/date";
 import {
   emptyDraft,
+  unitName,
   validateDraft,
   type ToTrinhDraft,
   type ToTrinhItem,
@@ -31,6 +34,8 @@ const quantityFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2
 type Mode = "select" | "compose" | "preview";
 
 type StockProduct = StockRow & { key: string };
+
+type BienBanItem = { product: string; unit: string; quantity: string };
 
 const productKey = (row: StockRow, index: number) => `${row.product}#${index}`;
 
@@ -56,6 +61,9 @@ export default function StockLookup() {
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState<ToTrinhDraft>(emptyDraft);
   const [issues, setIssues] = useState<string[]>([]);
+  const [bienBanOpen, setBienBanOpen] = useState(false);
+  const [bienBanDate, setBienBanDate] = useState("");
+  const [bienBanItems, setBienBanItems] = useState<BienBanItem[]>([]);
   const [notice, setNotice] = useState("");
   const [units, setUnits] = useState<Unit[]>([]);
   const [unitsLoading, setUnitsLoading] = useState(false);
@@ -259,6 +267,23 @@ export default function StockLookup() {
     }
     setIssues([]);
     setMode("preview");
+  };
+
+  const openBienBan = () => {
+    const found = validateDraft(draft, units);
+    if (found.length > 0) {
+      setIssues(found);
+      return;
+    }
+    const items = draft.items.map((item) => ({
+      product: item.product,
+      unit: unitName(units, item.unitId),
+      quantity: item.quantity,
+    }));
+    setBienBanDate(fromDateInputValue(scheduleParts(draft.time).date));
+    setBienBanItems(items);
+    setIssues([]);
+    setBienBanOpen(true);
   };
 
   const createUnit = async (name: string) => {
@@ -590,6 +615,7 @@ export default function StockLookup() {
           onChange={updateDraft}
           onItemChange={updateItem}
           onPreview={openPreview}
+          onBienBan={openBienBan}
           onBack={() => setMode("select")}
           onCreateUnit={createUnit}
           onUpdateUnit={updateUnit}
@@ -604,6 +630,13 @@ export default function StockLookup() {
           onBack={() => setMode("compose")}
         />
       ) : null}
+
+      <BienBanPreviewModal
+        open={bienBanOpen}
+        date={bienBanDate}
+        items={bienBanItems}
+        onClose={() => setBienBanOpen(false)}
+      />
     </div>
   );
 }
