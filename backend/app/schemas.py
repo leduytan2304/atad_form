@@ -142,3 +142,14 @@ class StockRead(BaseModel):
     fetched_at: datetime
     product_count: int
     images_ready: bool = False
+
+
+class BienBanItem(BaseModel):
+    product: str
+    unit: str
+    quantity: str
+
+
+class BienBanCreate(BaseModel):
+    date: str
+    items: list[BienBanItem]
