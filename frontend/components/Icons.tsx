@@ -115,6 +115,15 @@ export function SearchIcon({ size = 16, className }: IconProps) {
   );
 }
 
+export function SortIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className} aria-hidden="true">
+      <path d="M7 4v16M4 17l3 3 3-3" />
+      <path d="M17 20V4M14 7l3-3 3 3" />
+    </svg>
+  );
+}
+
 export function CheckIcon({ size = 16, className }: IconProps) {
   return (
     <svg {...base(size)} className={className} aria-hidden="true">

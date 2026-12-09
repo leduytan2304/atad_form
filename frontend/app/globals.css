@@ -1113,6 +1113,53 @@ select {
   flex-wrap: wrap;
 }
 
+.stock-sort {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: #ffffff;
+}
+
+.stock-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.stock-sort-btn + .stock-sort-btn {
+  border-left: 1px solid var(--line);
+}
+
+.stock-sort-btn:hover {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.stock-sort-btn.is-active {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.stock-sort-btn.is-active:hover {
+  background: var(--navy);
+  color: #ffffff;
+}
+
 .stock-search {
   position: relative;
   display: flex;
@@ -1906,6 +1953,14 @@ select {
 
   .stock-filters {
     width: 100%;
+  }
+
+  .stock-sort {
+    width: 100%;
+  }
+
+  .stock-sort-btn {
+    flex: 1;
   }
 
   .stock-search {

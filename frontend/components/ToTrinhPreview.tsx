@@ -120,10 +120,10 @@ export default function ToTrinhPreview({ draft, units, onBack }: Props) {
           </tbody>
         </table>
 
-        <p className="preview-footnote">
+        {/* <p className="preview-footnote">
           Tờ trình chỉ ghi nhận danh sách quà tặng. Không thực hiện xuất kho hoặc trừ
           tồn kho.
-        </p>
+        </p> */}
       </article>
     </div>
   );

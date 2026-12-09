@@ -7,6 +7,7 @@ import {
   EditIcon,
   RefreshIcon,
   SearchIcon,
+  SortIcon,
 } from "@/components/Icons";
 import BienBanPreviewModal from "@/components/BienBanPreviewModal";
 import StockImage from "@/components/StockImage";
@@ -42,9 +43,14 @@ const fold = (value: string) =>
 
 const quantityFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
+// Sắp xếp tên sản phẩm theo bảng chữ cái tiếng Việt (A → Z).
+const nameCollator = new Intl.Collator("vi", { sensitivity: "base", numeric: true });
+
 type Mode = "select" | "compose" | "preview";
 
-type StockProduct = StockRow & { key: string };
+type SortMode = "alpha" | "default";
+
+type StockProduct = StockRow & { key: string; order: number };
 
 type BienBanItem = { product: string; unit: string; quantity: string };
 
@@ -67,6 +73,7 @@ export default function StockLookup() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [sortMode, setSortMode] = useState<SortMode>("alpha");
   const [source, setSource] = useState("");
   const [mode, setMode] = useState<Mode>("select");
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
@@ -122,6 +129,8 @@ export default function StockLookup() {
   const loadNow = useCallback(
     (url = "") => {
       retryCount.current = 0;
+      // Mỗi lần kéo dữ liệu mới: mặc định sắp xếp tên sản phẩm A → Z.
+      setSortMode("alpha");
       void load(url);
     },
     [load],
@@ -180,14 +189,19 @@ export default function StockLookup() {
       (data?.rows ?? []).map((row, index) => ({
         ...row,
         key: productKey(row, index),
+        order: index,
       })),
     [data],
   );
 
   const filtered = useMemo(() => {
     const needle = fold(query.trim());
-    return products.filter((row) => !needle || fold(row.product).includes(needle));
-  }, [products, query]);
+    const rows = products.filter((row) => !needle || fold(row.product).includes(needle));
+    if (sortMode === "default") return rows;
+    return [...rows].sort(
+      (a, b) => nameCollator.compare(a.product, b.product) || a.order - b.order,
+    );
+  }, [products, query, sortMode]);
 
   const selectedProducts = useMemo(
     () =>
@@ -573,6 +587,31 @@ export default function StockLookup() {
                 </div>
               </div>
               <div className="stock-filters">
+                <div
+                  className="stock-sort"
+                  role="group"
+                  aria-label="Sắp xếp danh sách sản phẩm"
+                >
+                  <button
+                    type="button"
+                    className={`stock-sort-btn${sortMode === "alpha" ? " is-active" : ""}`}
+                    aria-pressed={sortMode === "alpha"}
+                    onClick={() => setSortMode("alpha")}
+                    title="Sắp xếp tên sản phẩm từ A đến Z"
+                  >
+                    A → Z
+                  </button>
+                  <button
+                    type="button"
+                    className={`stock-sort-btn${sortMode === "default" ? " is-active" : ""}`}
+                    aria-pressed={sortMode === "default"}
+                    onClick={() => setSortMode("default")}
+                    title="Giữ nguyên thứ tự dòng từ Google Sheet"
+                  >
+                    <SortIcon size={14} />
+                    Thứ tự mặc định
+                  </button>
+                </div>
                 <div className="stock-search">
                   <SearchIcon size={15} />
                   <input
