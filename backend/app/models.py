@@ -1,6 +1,15 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    JSON,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -99,6 +108,45 @@ class SampleDataCard(Base):
     lines: Mapped[list[dict[str, str]]] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
+
+
+class Department(Base):
+    """Phòng ban sở hữu một thư viện ảnh bằng chứng giao nhận riêng."""
+
+    __tablename__ = "departments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now, onupdate=now)
+
+    images: Mapped[list["DeliveryEvidenceImage"]] = relationship(
+        back_populates="department",
+        cascade="all, delete-orphan",
+    )
+
+
+class DeliveryEvidenceImage(Base):
+    """Metadata một ảnh bằng chứng giao nhận lưu trên Supabase S3."""
+
+    __tablename__ = "delivery_evidence_images"
+    __table_args__ = (
+        UniqueConstraint(
+            "department_id", "file_name", name="uq_evidence_department_file"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    department_id: Mapped[int] = mapped_column(
+        ForeignKey("departments.id", ondelete="CASCADE"), index=True
+    )
+    file_name: Mapped[str] = mapped_column(String(300))
+    file_path: Mapped[str] = mapped_column(String(500), unique=True)
+    file_type: Mapped[str] = mapped_column(String(20), default="JPG")
+    file_size: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now, index=True)
+
+    department: Mapped[Department] = relationship(back_populates="images")
 
 
 class UploadedImage(Base):

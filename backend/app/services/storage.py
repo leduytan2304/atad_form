@@ -85,6 +85,23 @@ def save_image(data: bytes, extension: str, content_type: str) -> tuple[str, str
     return key, "", "local"
 
 
+def save_image_at(storage_key: str, data: bytes, content_type: str) -> None:
+    """Lưu ảnh với key do caller quyết định (dùng cho ảnh bằng chứng)."""
+    if _s3_enabled():
+        _get_client().put_object(
+            Bucket=SUPABASE_S3_BUCKET,
+            Key=storage_key,
+            Body=data,
+            ContentType=content_type,
+            CacheControl="private, max-age=3600",
+        )
+        return
+
+    path = UPLOAD_DIR / storage_key
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
 def read_image(storage_key: str) -> bytes | None:
     if _s3_enabled():
         try:

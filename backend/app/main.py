@@ -9,6 +9,7 @@ from .database import Base, SessionLocal, engine
 from .models import ContentTemplate, ProfileSet, SampleDataCard, Unit
 from .routers import (
     bien_ban,
+    departments,
     profiles,
     sample_data,
     stock,
@@ -150,6 +151,7 @@ app.include_router(stock.router)
 app.include_router(units.router)
 app.include_router(unit_mapping.router)
 app.include_router(sample_data.router)
+app.include_router(departments.router)
 app.include_router(bien_ban.router)
 
 

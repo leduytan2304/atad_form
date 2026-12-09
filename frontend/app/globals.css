@@ -2240,3 +2240,246 @@ select {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Delivery evidence (Ch?c nang 3) ---------- */
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.evidence-card {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--white);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.evidence-card:hover {
+  border-color: #b7d3ea;
+  box-shadow: 0 8px 22px rgba(7, 29, 51, 0.07);
+}
+
+.evidence-card-main {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.evidence-card-icon {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.evidence-card-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.evidence-card-text strong {
+  color: var(--navy);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.evidence-card-text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.evidence-card-tools {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 1px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.evidence-add {
+  display: flex;
+  min-height: 104px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 3px;
+  background: #fbfcfd;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.evidence-add:hover {
+  border-color: var(--blue);
+  background: #f3f9fe;
+  color: var(--blue);
+}
+
+.evidence-add-icon {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eaf4fc;
+  color: var(--blue);
+}
+
+.evidence-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.evidence-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.evidence-image-card {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--white);
+}
+
+.evidence-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #eef3f8;
+  cursor: zoom-in;
+}
+
+.evidence-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 160ms ease;
+}
+
+.evidence-thumb:hover img {
+  transform: scale(1.03);
+}
+
+.evidence-image-card figcaption {
+  padding: 9px 34px 9px 10px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.evidence-image-remove {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  background: #ffffff;
+}
+
+.evidence-empty {
+  margin: 0;
+  padding: 30px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.evidence-modal {
+  max-width: 520px;
+}
+
+.evidence-confirm-text {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.evidence-lightbox {
+  max-width: 860px;
+}
+
+.evidence-lightbox-body {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  background: #0b1c2c;
+}
+
+.evidence-lightbox-body img {
+  display: block;
+  max-width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+}
+
+.evidence-lightbox-name {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .evidence-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .evidence-toolbar {
+    width: 100%;
+  }
+
+  .evidence-toolbar .stock-sort {
+    width: 100%;
+  }
+
+  .evidence-toolbar .stock-sort-btn {
+    flex: 1;
+  }
+
+  .evidence-toolbar .stock-search {
+    flex: 1 1 100%;
+  }
+
+  .evidence-toolbar .stock-search input {
+    width: 100%;
+  }
+
+  .evidence-toolbar .btn {
+    flex: 1;
+  }
+
+  .evidence-image-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}

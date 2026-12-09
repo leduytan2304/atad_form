@@ -63,6 +63,24 @@ export type SampleDataInput = {
   lines: SampleDataLine[];
 };
 
+export type Department = {
+  id: number;
+  name: string;
+  image_count: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type EvidenceImage = {
+  id: number;
+  department_id: number;
+  file_name: string;
+  file_type: string;
+  file_size: number;
+  created_at: string;
+  url: string;
+};
+
 export type StockRow = {
   product: string;
   image_url: string | null;
@@ -221,6 +239,36 @@ export const api = {
         body: JSON.stringify(data),
       }),
     remove: (id: number) => request<void>(`/api/sample-data/${id}`, { method: "DELETE" }),
+  },
+  departments: {
+    list: () => request<Department[]>("/api/departments"),
+    create: (name: string) =>
+      request<Department>("/api/departments", {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      }),
+    update: (id: number, name: string) =>
+      request<Department>(`/api/departments/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ name }),
+      }),
+    remove: (id: number) =>
+      request<void>(`/api/departments/${id}`, { method: "DELETE" }),
+    images: (departmentId: number) =>
+      request<EvidenceImage[]>(`/api/departments/${departmentId}/images`),
+    upload: (departmentId: number, files: File[]) => {
+      const form = new FormData();
+      files.forEach((file) => form.append("files", file));
+      return request<EvidenceImage[]>(`/api/departments/${departmentId}/images`, {
+        method: "POST",
+        body: form,
+      });
+    },
+    removeImage: (departmentId: number, imageId: number) =>
+      request<void>(`/api/departments/${departmentId}/images/${imageId}`, {
+        method: "DELETE",
+      }),
+    fileUrl: (path: string) => (path.startsWith("http") ? path : `${API_URL}${path}`),
   },
   bienBan: {
     buildUrl: () => `${API_URL}/api/bien-ban`,

@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
 
 class ProfileSetBase(BaseModel):
@@ -198,3 +198,50 @@ class BienBanItem(BaseModel):
 class BienBanCreate(BaseModel):
     date: str
     items: list[BienBanItem]
+
+
+class DepartmentCreate(BaseModel):
+    name: str = Field(max_length=200)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        name = value.strip()
+        if not name:
+            raise ValueError("Tên phòng ban không được để trống")
+        return name
+
+
+class DepartmentUpdate(DepartmentCreate):
+    pass
+
+
+def _as_utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+class DepartmentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    image_count: int = 0
+    created_at: datetime
+    updated_at: datetime
+
+    @field_serializer("created_at", "updated_at")
+    def serialize_times(self, value: datetime) -> datetime:
+        return _as_utc(value)
+
+
+class EvidenceImageRead(BaseModel):
+    id: int
+    department_id: int
+    file_name: str
+    file_type: str
+    file_size: int
+    created_at: datetime
+    url: str
+
+    @field_serializer("created_at")
+    def serialize_created_at(self, value: datetime) -> datetime:
+        return _as_utc(value)
