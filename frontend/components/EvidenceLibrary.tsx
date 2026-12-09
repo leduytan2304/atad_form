@@ -350,8 +350,8 @@ export default function EvidenceLibrary() {
     <div className="page evidence-page">
       <header className="page-head">
         <div>
-          <div className="kicker">Chức năng 3 · Bằng chứng giao nhận</div>
-          <h1>{active ? active.name : "Giấy tờ bằng chứng giao nhận"}</h1>
+          <div className="kicker">Bằng chứng giao nhận</div>
+          <h1>{active ? active.name : "Bằng chứng giao nhận"}</h1>
           <p>
             {active
               ? "Tải ảnh, chụp ảnh trực tiếp và quản lý bằng chứng giao nhận của phòng ban."
@@ -360,14 +360,18 @@ export default function EvidenceLibrary() {
         </div>
         <div className="head-actions">
           {active ? (
-            <button type="button" className="btn" onClick={() => void backToDepartments()}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => void backToDepartments()}
+            >
               <ArrowLeftIcon size={15} />
               Danh sách phòng ban
             </button>
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary head-primary"
               onClick={() => setEditor({ mode: "create", id: null, name: "" })}
             >
               <PlusIcon size={16} />
@@ -385,7 +389,7 @@ export default function EvidenceLibrary() {
               <div>
                 <h2>Phòng ban</h2>
                 <small>
-                  {departments.length} phòng ban · Bấm vào thẻ để quản lý hình ảnh
+                  {departments.length} phòng ban · Chạm để mở
                 </small>
               </div>
             </div>

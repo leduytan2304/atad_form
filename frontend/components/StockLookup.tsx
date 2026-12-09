@@ -449,7 +449,7 @@ export default function StockLookup() {
       {mode === "select" ? (
         <header className="page-head">
           <div>
-            <div className="kicker">Chức năng 2 · Tra cứu vật phẩm</div>
+            <div className="kicker">Kho · Tra cứu vật phẩm</div>
             <h1>Tồn kho vật phẩm</h1>
             <p>
               Đọc trực tiếp bảng tính Google Sheet mỗi lần mở trang. Hiển thị toàn bộ
@@ -486,7 +486,7 @@ export default function StockLookup() {
       ) : (
         <header className="page-head">
           <div>
-            <div className="kicker">Chức năng 2 · Lập tờ trình</div>
+            <div className="kicker">Kho · Lập tờ trình</div>
             <h1>{mode === "preview" ? "Xem trước tờ trình" : "Lập tờ trình"}</h1>
             <p>
               {mode === "preview"

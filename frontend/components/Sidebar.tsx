@@ -8,8 +8,8 @@ import { SparkIcon } from "@/components/Icons";
 
 const items = [
   { href: "/", label: "Tờ trình", note: "Soạn và xuất biểu mẫu", code: "01", also: ["/history"] },
-  { href: "/feature-2", label: "Chức năng 2", note: "Tra cứu tồn kho vật phẩm", code: "02", also: [] },
-  { href: "/feature-3", label: "Chức năng 3", note: "Bổ sung sau", code: "03", also: [] },
+  { href: "/feature-2", label: "Kho", note: "Tra cứu tồn kho vật phẩm", code: "02", also: [] },
+  { href: "/feature-3", label: "Bằng chứng giao nhận", note: "Ảnh giao nhận theo phòng ban", code: "03", also: [] },
 ];
 
 export default function Sidebar() {
