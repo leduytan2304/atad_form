@@ -122,8 +122,47 @@ export type SubmissionInput = Omit<
   "id" | "docx_path" | "created_at" | "updated_at"
 >;
 
+const TRANSIENT_STATUS = new Set([502, 503, 504]);
+const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 8000, 8000, 8000, 8000];
+const SERVER_UNAVAILABLE_MESSAGE =
+  "Không kết nối được máy chủ. Máy chủ có thể đang khởi động, vui lòng thử lại sau ít phút.";
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Render (free tier) ngủ sau một thời gian không dùng. Khi tỉnh dậy, proxy trả 502
+ * không kèm header CORS nên trình duyệt báo lỗi CORS. Các yêu cầu đọc (GET/HEAD)
+ * được thử lại với backoff để vượt qua khoảng thời gian khởi động này.
+ */
+async function fetchWithRetry(url: string, options: RequestInit): Promise<Response> {
+  const method = (options.method ?? "GET").toUpperCase();
+  const retryable = method === "GET" || method === "HEAD";
+
+  for (let attempt = 0; ; attempt += 1) {
+    let response: Response | null = null;
+    try {
+      response = await fetch(url, options);
+    } catch {
+      if (!retryable || attempt >= RETRY_DELAYS_MS.length) {
+        throw new Error(SERVER_UNAVAILABLE_MESSAGE);
+      }
+    }
+
+    if (response) {
+      if (!retryable || !TRANSIENT_STATUS.has(response.status)) return response;
+      if (attempt >= RETRY_DELAYS_MS.length) {
+        throw new Error(SERVER_UNAVAILABLE_MESSAGE);
+      }
+    }
+
+    await sleep(RETRY_DELAYS_MS[attempt]);
+  }
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetchWithRetry(`${API_URL}${path}`, {
     ...options,
     headers: {
       ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),

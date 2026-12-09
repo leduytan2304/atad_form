@@ -1,0 +1,27 @@
+name: Keep backend warm
+
+# Render free tier ngủ sau ~15 phút không có request. Khi có người mở app,
+# backend phải khởi động lại ~30-60 giây và proxy trả 502 thiếu header CORS,
+# khiến trình duyệt báo lỗi CORS. Ping định kỳ giữ backend luôn thức.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://atad-form.onrender.com/health || true)
+            echo "Lần $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "Backend không phản hồi sau 3 lần thử"
+          exit 1
