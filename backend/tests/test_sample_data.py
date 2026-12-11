@@ -65,6 +65,13 @@ def test_seed_creates_two_default_cards(client, clean_cards):
     ] == DEFAULT_CARDS
 
 
+def test_head_request_allowed_for_uptime_monitor(client, clean_cards):
+    # Các dịch vụ monitor (Better Stack, Render, ...) thường ping bằng HEAD.
+    response = client.head("/api/sample-data")
+    assert response.status_code == 200
+    assert response.content == b""
+
+
 def test_seed_does_not_restore_deleted_cards(client, clean_cards):
     seed(sample_data_created=True)
     for card in client.get("/api/sample-data").json():

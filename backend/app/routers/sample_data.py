@@ -9,7 +9,8 @@ from ..schemas import SampleDataCardCreate, SampleDataCardRead, SampleDataCardUp
 router = APIRouter(prefix="/api/sample-data", tags=["sample-data"])
 
 
-@router.get("", response_model=list[SampleDataCardRead])
+# Nhận cả HEAD để các dịch vụ uptime monitor (ping HEAD) không bị 405.
+@router.api_route("", methods=["GET", "HEAD"], response_model=list[SampleDataCardRead])
 def list_cards(db: Session = Depends(get_db)):
     return db.scalars(select(SampleDataCard).order_by(SampleDataCard.id)).all()
 
