@@ -59,7 +59,7 @@ SUPABASE_S3_BUCKET = _env("SUPABASE_S3_BUCKET", "uploads")
 # ----- Tra cứu vật phẩm từ Google Sheet -----
 STOCK_SHEET_URL = _env(
     "STOCK_SHEET_URL",
-    "https://docs.google.com/spreadsheets/d/1f7Xjyqj2pcegXuKZjIA8kDsuiBCtm7M1DwsfnjOHAak/edit?usp=sharing",
+    "https://docs.google.com/spreadsheets/d/1cWRlQCxtTcq3DerM2mdTe5bDRQEpEQGEG-21EpIiK5M/htmlview",
 )
 STOCK_PREWARM = _env("ATAD_STOCK_PREWARM", "1") != "0"
 
